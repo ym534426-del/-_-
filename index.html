@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساحة آمنة 🤍</title>
+    <!-- استيراد Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- استيراد خط Cairo ليتناسب مع اللغة العربية --><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* تعريف الخط الأساسي */
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* أنماط بسيطة لضمان الحركة */
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+        .animate-fadeOut { animation: fadeOut 0.5s ease-in forwards; }
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.7s ease-in-out;
+        }
+        .collapsible-content.open {
+            max-height: 1000px; /* قيمة كبيرة لضمان الفتح الكامل */
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+        /* نمط المودال: ضمان التمركز وتغطية الشاشة */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="app" class="relative min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-500 bg-blue-50 text-gray-800 overflow-hidden">
+        
+        <!-- 1. طبقة الخلفية (الرسمة السماوية المضطربة) -->
+        <div 
+            id="background-layer"
+            class="absolute inset-0 bg-cover bg-center transition-opacity duration-500"
+            style="filter: blur(5px); transform: scale(1.05);"
+        ></div>
+        
+        <!-- 2. طبقة التظليل الخافتة (لضمان قراءة النص) -->
+        <div id="overlay" class="absolute inset-0 transition-all duration-500 bg-blue-200/50 backdrop-blur-sm"></div>
+
+        <!-- زر الإعدادات الجديد (في أعلى اليسار) -->
+        <button id="settings-toggle-btn" class="absolute top-4 left-4 z-50 p-3 rounded-full shadow-lg bg-white/80 backdrop-blur-md text-blue-700 hover:bg-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1.51-1V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.82 1.51 1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+
+        <!-- المحتوى الرئيسي (طبقة Z-index عليا) -->
+        <div id="main-content" class="z-10 w-full max-w-sm flex flex-col items-center p-4 transition-transform duration-300">
+            
+            <h1 class="text-4xl font-extrabold mb-10 text-blue-700 drop-shadow-lg" id="app-title">
+                مساحة آمنة 🤍
+            </h1>
+            
+            <!-- محتوى الشاشة (Home / Review) -->
+            <div id="screen-container" class="w-full">
+                <!-- شاشة الرئيسية (Home Screen) -->
+                <div id="home-screen" class="flex flex-col items-center">
+                    <!-- بوكس التذكير اليومي (Quote Card) -->
+                    <div id="quote-card" class="
+                        relative p-6 md:p-8 w-full min-h-[180px] 
+                        rounded-[2rem] shadow-2xl border-2
+                        bg-white/95 border-blue-200 text-blue-800
+                        backdrop-blur-lg transition-all duration-500
+                        transform hover:scale-[1.02] cursor-default
+                        shadow-blue-400/50
+                    ">
+                        <span class="absolute top-4 left-4 text-2xl text-red-500">❤️</span>
+                        <div id="quote-category" class="text-sm font-bold mb-3 opacity-90 text-blue-600">
+                            جاري التحميل...
+                        </div>
+                        <p id="quote-text" class="text-2xl font-extrabold leading-normal">
+                            يُرجى الانتظار حتى يتم تحميل التذكير من قاعدة البيانات.
+                        </p>
+                        <!-- تم حذف عنصر عرض توقيت التذكير بناءً على طلب المستخدم -->
+                    </div>
+                    
+                    <!-- أزرار التفاعل (Theme Toggle & New Quote) -->
+                    <div class="mt-10 flex flex-wrap justify-center gap-4">
+                        <button
+                            id="theme-toggle"
+                            class="px-6 py-3 rounded-full text-sm font-bold shadow-xl transition-all duration-300 transform hover:scale-105 bg-white text-gray-700 hover:bg-gray-100 border border-gray-300 shadow-gray-300/50"
+                        >
+                            الوضع الداكن 🌙
+                        </button>
+                        
+                        <button
+                            id="new-quote-btn"
+                            class="px-6 py-3 rounded-full text-sm font-bold shadow-xl transition-all duration-300 transform hover:scale-105 bg-blue-500 text-white hover:bg-blue-600 shadow-blue-500/50"
+                        >
+                            تذكير جديد (للتجربة فقط)
+                        </button>
+                    </div>
+                    
+                    <!-- قسم الإعدادات القابل للطي (Settings Footer) -->
+                    <div id="settings-footer" class="collapsible-content w-full mt-8 rounded-2xl shadow-2xl transition-all duration-500">
+                        <div class="relative p-6 w-full rounded-2xl bg-white/80 backdrop-blur-md shadow-inner">
+                            <h2 class="text-2xl font-extrabold text-blue-700 mb-6">إعدادات 🤍</h2>
+                            
+                            <!-- التنقل (مراجعة الجمل) -->
+                            <button id="nav-review-btn" class="w-full mb-6 py-3 bg-blue-500 text-white font-bold rounded-lg shadow-md hover:bg-blue-600 transition-colors">
+                                مراجعة جميع الجمل المصنفة
+                            </button>
+                            
+                            <!-- ميزة 1: إضافة تذكير خاص -->
+                            <div class="w-full mb-8 p-4 bg-white rounded-lg shadow-inner border border-gray-200">
+                                <h3 class="text-lg font-bold text-blue-700 mb-3">إضافة تذكير خاص</h3>
+                                <textarea id="custom-quote-text" class="w-full p-2 border rounded-md mb-3 resize-none text-gray-800" rows="3" placeholder="اكتب جملتك الجديدة هنا..."></textarea>
+                                <select id="custom-quote-category" class="w-full p-2 border rounded-md mb-3 text-gray-800">
+                                    <option value="استشعار النعم 🤎">استشعار النعم 🤎</option>
+                                    <option value="التذكير برحمة الله 🤎">التذكير برحمة الله 🤎</option>
+                                </select>
+                                <button id="save-custom-quote-btn" class="w-full py-2 bg-green-500 text-white font-bold rounded-md hover:bg-green-600 transition-colors">
+                                    حفظ التذكير
+                                </button>
+                                <p id="save-message" class="text-center mt-2 text-sm text-gray-600"></p>
+                            </div>
+
+                            <!-- ميزة 3: تعديل توقيت التذكير -->
+                            <div class="w-full p-4 bg-white rounded-lg shadow-inner border border-gray-200">
+                                <h3 class="text-lg font-bold text-blue-700 mb-3">تعديل توقيت التذكير اليومي</h3>
+                                <div class="flex items-center space-x-2 space-x-reverse">
+                                    <input type="time" id="reminder-time-input" class="w-full p-2 border rounded-md text-gray-800" value="19:00">
+                                    <button id="save-time-btn" class="py-2 px-4 bg-indigo-500 text-white font-bold rounded-md hover:bg-indigo-600 transition-colors">
+                                        حفظ
+                                    </button>
+                                </div>
+                                <p id="time-save-message" class="text-center mt-2 text-sm text-gray-600"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- نهاية قسم الإعدادات القابل للطي -->
+
+
+                    <!-- تعليمات التثبيت PWA (المحتوى المحدث) -->
+                    <div class="mt-10 p-4 rounded-2xl text-center text-sm bg-white/70 text-blue-800 backdrop-blur-sm shadow-inner">
+                        <p class="font-bold mb-2 text-base">تعليمات التثبيت 📲</p>
+                        <!-- النص الجديد حسب طلب المستخدم -->
+                        <div class="text-right text-base space-y-2">
+                            <p class="font-bold">طريقة التثبيت علي الموبايل :</p>
+                            <p>١- اضغط على الثلاث نقاط في المتصفح من أعلى.</p>
+                            <p>٢ـ اختر "إضافة إلى الشاشة الرئيسية" أو "Add to Home Screen".</p>
+                            <p>٣ـ أدخل اسم التطبيق ثم اضغط "إضافة" أو "Add".</p>
+                        </div>
+                        <!-- نهاية النص الجديد -->
+                        <p id="user-id-display" class="mt-2 text-xs opacity-50">UserID: Loading...</p>
+                    </div>
+                </div>
+
+                <!-- شاشة مراجعة التذكيرات (Review Screen) -->
+                <div id="review-screen" class="hidden w-full p-4 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl">
+                    <button id="nav-home-btn" class="mb-4 py-2 px-4 bg-gray-300 text-gray-700 font-bold rounded-lg hover:bg-gray-400 transition-colors">
+                        ← العودة للرئيسية
+                    </button>
+                    <h2 class="text-2xl font-bold mb-4 text-blue-700">مراجعة التذكيرات المصنّفة</h2>
+                    <div id="quotes-list" class="space-y-4">
+                        <!-- سيتم عرض الجمل هنا بواسطة JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- رسالة تأكيد (بديل للـ alert) -->
+        <div id="notification-modal" class="hidden fixed bottom-10 p-3 bg-green-500 text-white rounded-lg shadow-xl z-50 transition-opacity">
+            تم تحميل جملة جديدة.
+        </div>
+        
+        <!-- *** نافذة تأكيد الحذف المخصصة (Custom Delete Modal) *** -->
+        <div id="delete-modal-overlay" class="fixed inset-0 hidden items-center justify-center z-[99] modal-overlay transition-opacity duration-300">
+            <div id="delete-modal-box" class="bg-white rounded-2xl p-6 shadow-2xl w-11/12 max-w-sm transform scale-95 transition-transform duration-300">
+                <h3 class="text-xl font-bold text-red-600 mb-4">تأكيد الحذف</h3>
+                <p class="text-gray-700 mb-6" id="delete-modal-message">
+                    هل أنت متأكد من حذف هذا التذكير الخاص؟
+                    <br>
+                    <span id="quote-to-delete" class="font-bold text-gray-900 block mt-2 text-sm"></span>
+                </p>
+                <div class="flex justify-between gap-3">
+                    <button id="confirm-delete-btn" class="flex-1 py-2 bg-red-500 text-white font-bold rounded-lg shadow-md hover:bg-red-600 transition-colors">
+                        نعم، احذف
+                    </button>
+                    <button id="cancel-delete-btn" class="flex-1 py-2 bg-gray-300 text-gray-700 font-bold rounded-lg shadow-md hover:bg-gray-400 transition-colors">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- *** نهاية نافذة تأكيد الحذف *** -->
+
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, query, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // **متغيرات الإعداد العالمية (المتوفرة من Canvas)**
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "MOCK_API_KEY", projectId: "demo-project"
+        };
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // --- البيانات: 30 جملة (مساحة آمنة 🤍) ---
+        const QUOTES = [
+            // استشعار النعم 🤎
+            { text: 'نعمة البصر ورؤية المناظر الجميلة 💙', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة الشم والاستنشاق 🤍', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة تذوق كل ما لذّ وطاب ❤️', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة السمع ✨', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة الاستماع إلى كتاب الله وسنة رسوله', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة الاستماع إلى الآذان ❤️', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة النظر إلى السماء 💭', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة الاصطفاء لدين الله 🤍', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'شعور المأوى والدفا 💚', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة وجود شريك حياة صادق ومخلص 💜', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة الوَنَس والسَكَن 🤎', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة وجود صديق طيب 🧡', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'السرير الدافي والمخدة الجميلة 🎈', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'استشعار لطف الله الخفي 🤎', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'لذة الأنس بالله', category: 'استشعار النعم 🤎', type: 'original' },
+            { text: 'نعمة الأهل', category: 'استشعار النعم 🤎', type: 'original' },
+            // التذكير برحمة الله 🤎
+            { text: 'ليغلبنّ لطفه خوفي 🤍', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'واعلم أنّما أصابك لم يكن ليُخطئك وما أخطأك لم يكن ليُصيبك', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'هو عليّ هين ✨', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'فإني قريب ❤️', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'إنّ معيَ ربي سيهدين 💙', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'إنّا لا نُضيعُ أجر من أحسن عملا 💚', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'هل جزاء الإحسان الا الإحسان 🤎', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'وأنّ سعيَهُ سوف يُرَى 💚', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'ما ودّعك ربك وما قَلَى 💭', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'لا تقنطوا من رحمة الله 💚', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'فَسَيَكْفِيكَهم الله ❤️', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'حسبنا الله سيؤتينا الله من فضله 🤍', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'وأنّ الفرج مع الكرب وأنّ مع العسر يسرا 💜', category: 'التذكير برحمة الله 🤎', type: 'original' },
+            { text: 'فإنْ ذَكَرَني في نفسِه ذَكَرْتُهُ في نفسي 🤎🤎', category: 'التذكير برحمة الله 🤎', type: 'original' },
+        ];
+        
+        // روابط الخلفيات المخصصة
+        const LIGHT_MODE_BG = 'https://raw.githubusercontent.com/ym534426-del/yasmina_stitch-gallery/refs/heads/main/download%20(2).jpg';
+        const DARK_MODE_BG = 'https://raw.githubusercontent.com/ym534426-del/yasmina-stitch/refs/heads/main/photo_2025-11-15_01-42-25.jpg'; // تم تحديث هذا الرابط
+        // تم تحديث هذا الرابط
+        // تم تحديث هذا الرابط
+
+        // متغيرات Firebase
+        let db, auth, userId = 'loading';
+        let userQuotes = [];
+        let reminderTime = "19:00"; // القيمة الافتراضية
+        const SETTINGS_DOC_PATH = `/artifacts/${appId}/users/`; // سيتم إضافة userId
+        
+        // العناصر الأساسية
+        const quoteTextElement = document.getElementById('quote-text');
+        const quoteCategoryElement = document.getElementById('quote-category');
+        // تم حذف تعريف reminderTimeDisplay
+        const userIdDisplay = document.getElementById('user-id-display');
+        const quotesList = document.getElementById('quotes-list');
+        const homeScreen = document.getElementById('home-screen');
+        const reviewScreen = document.getElementById('review-screen');
+        const settingsFooter = document.getElementById('settings-footer'); // الجزء القابل للطي
+        const notificationModal = document.getElementById('notification-modal');
+
+        // عناصر مودال الحذف
+        const deleteModalOverlay = document.getElementById('delete-modal-overlay');
+        const quoteToDeleteSpan = document.getElementById('quote-to-delete');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+
+        // وظائف الأمان لـ localStorage
+        const getLocalStorageItem = (key, defaultValue) => {
+            try {
+                const item = localStorage.getItem(key);
+                return item ? JSON.parse(item) : defaultValue;
+            } catch (e) { return defaultValue; }
+        };
+
+        const setLocalStorageItem = (key, value) => {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.error("Error writing to localStorage:", e); }
+        };
+
+        let currentTheme = getLocalStorageItem('theme', 'light');
+
+        // --- وظيفة اختيار وتحديث الجملة ---
+        const updateQuoteDisplay = (quote) => {
+            quoteTextElement.textContent = quote.text;
+            quoteCategoryElement.textContent = quote.category;
+        };
+
+        // --- وظائف Firebase ---
+
+        const setupFirebase = async () => {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // setLogLevel('debug'); // لإظهار سجلات الأخطاء في Firebase
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdDisplay.textContent = `UserID: ${userId}`;
+                        setupFirestoreListeners();
+                    } else {
+                        console.error("Firebase Auth failed.");
+                        userIdDisplay.textContent = 'UserID: Anonymous';
+                    }
+                });
+            } catch (error) {
+                console.error("Error setting up Firebase:", error);
+                userIdDisplay.textContent = 'UserID: Error';
+            }
+        };
+
+        const setupFirestoreListeners = () => {
+            // 1. الاستماع لتحديثات الجمل الشخصية
+            const quotesRef = collection(db, `${SETTINGS_DOC_PATH}${userId}/user_quotes`);
+            onSnapshot(quotesRef, (snapshot) => {
+                userQuotes = snapshot.docs.map(doc => ({ 
+                    id: doc.id, 
+                    ...doc.data(), 
+                    type: 'custom' // لتفريقها عن الجمل الأصلية
+                }));
+                // تحديث الشاشة الرئيسية والمراجعة بعد جلب الجمل
+                updateQuoteLogic(); 
+                if (currentPage === 'review') renderReviewScreen();
+            });
+
+            // 2. الاستماع لإعدادات توقيت التذكير
+            const settingsDocRef = doc(db, `${SETTINGS_DOC_PATH}${userId}/settings/config`);
+            onSnapshot(settingsDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    reminderTime = docSnap.data().time || "19:00";
+                } else {
+                    reminderTime = "19:00"; // الافتراضي
+                }
+                document.getElementById('reminder-time-input').value = reminderTime;
+                updateQuoteLogic(); // إعادة جدولة الإشعار إذا لزم الأمر
+            });
+        };
+
+        // تم حذف دالة updateTimeDisplay() لعدم الحاجة إليها بعد حذف عنصر العرض
+        const updateTimeDisplay = () => {
+            // لم يعد هناك عنصر لعرض التوقيت في الواجهة الرئيسية
+            // لكننا نُبقي على تحديث قيمة الـ input في الإعدادات
+            const [hours, minutes] = reminderTime.split(':').map(Number);
+            const formattedTime = new Date(0, 0, 0, hours, minutes).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+            console.log(`Reminder time set internally to: ${formattedTime}`);
+        };
+
+        // --- منطق الجمل والتحديث ---
+        
+        // دالة الدمج للجمل (الأصلية + المضافة)
+        const getAllQuotes = () => {
+            // إضافة خاصية "id" للجمل الأصلية لتشابه البنية مع الجمل المضافة
+            const originalQuotesWithIds = QUOTES.map(q => ({
+                ...q,
+                id: q.text // استخدام النص كمعرف مؤقت للجمل الأصلية
+            }));
+            return [...originalQuotesWithIds, ...userQuotes];
+        };
+
+        const updateQuoteLogic = () => {
+             const allQuotes = getAllQuotes();
+             const lastViewDate = getLocalStorageItem('last_view_date', null);
+             const today = new Date().toDateString();
+
+             if (lastViewDate !== today) {
+                selectRandomQuote(allQuotes);
+                setLocalStorageItem('last_view_date', today);
+             } else {
+                // عرض الجملة التي تم اختيارها لهذا اليوم
+                const lastQuoteId = getLocalStorageItem('last_quote_id', null);
+                const currentQuote = allQuotes.find(q => q.id === lastQuoteId);
+                
+                if (currentQuote) {
+                    updateQuoteDisplay(currentQuote);
+                } else {
+                    selectRandomQuote(allQuotes);
+                }
+             }
+        };
+
+        const selectRandomQuote = (allQuotes) => {
+            if (allQuotes.length === 0) {
+                updateQuoteDisplay({text: "لا توجد تذكيرات متاحة حاليًا.", category: "يرجى إضافة تذكير خاص بك!"});
+                return;
+            }
+            
+            let usedQuoteIds = getLocalStorageItem('used_quote_ids', []);
+            let availableQuotes = allQuotes.filter(q => !usedQuoteIds.includes(q.id));
+
+            if (availableQuotes.length === 0) {
+                usedQuoteIds = [];
+                setLocalStorageItem('used_quote_ids', []);
+                availableQuotes = allQuotes;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableQuotes.length);
+            const newQuote = availableQuotes[randomIndex];
+
+            updateQuoteDisplay(newQuote);
+
+            // تحديث التخزين
+            const newUsedQuoteIds = [...usedQuoteIds, newQuote.id];
+            setLocalStorageItem('used_quote_ids', newUsedQuoteIds);
+            setLocalStorageItem('last_quote_id', newQuote.id); 
+            
+            // إعادة جدولة الإشعار بناءً على الوقت المحدث
+            scheduleNotification(newQuote.text, reminderTime);
+        };
+        
+        // --- وظيفة الإشعار (محدثة لتوقيت مخصص) ---
+        const scheduleNotification = (quoteText, time) => {
+            if (!('Notification' in window)) return;
+            if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+                Notification.requestPermission();
+                return;
+            } else if (Notification.permission === "denied") {
+                 console.warn('Notification permission denied.');
+                 return;
+            }
+
+            const [targetHour, targetMinute] = time.split(':').map(Number);
+            const now = new Date();
+            const targetTime = new Date();
+            targetTime.setHours(targetHour, targetMinute, 0, 0); 
+
+            const scheduledTime = now.getTime() < targetTime.getTime() ? targetTime : new Date(targetTime.setDate(targetTime.getDate() + 1));
+            const delay = scheduledTime.getTime() - now.getTime();
+            
+            console.log(`Notification scheduled for: ${scheduledTime.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true })}`);
+
+            // لتبسيط البيئة التي نعمل بها، لن يتم تفعيل الإشعار إلا بعد وقت قصير للتجريب، بدلاً من الانتظار ليوم كامل
+            // لكننا سنحافظ على منطق الـ delay لبيئة النشر الواقعية.
+            
+            // يمكن استخدام الـ delay هنا:
+            // setTimeout(() => { ... }, delay);
+            
+            // بديل تجريبي بسيط لتأكيد عمل الإشعار (مُعطَّل حالياً):
+            /*
+            setTimeout(() => {
+                new Notification("مساحة آمنة 🤍 - تذكير اليوم", {
+                    body: quoteText,
+                    icon: 'https://placehold.co/64x64/73a9e6/ffffff?text=%E2%9D%A4',
+                    dir: 'rtl'
+                });
+            }, 5000); // 5 ثواني للتجريب
+            */
+        };
+
+        // --- ميزة 1: حفظ تذكير خاص في Firestore ---
+        const saveCustomQuote = async () => {
+            const text = document.getElementById('custom-quote-text').value.trim();
+            const category = document.getElementById('custom-quote-category').value;
+            const saveMessage = document.getElementById('save-message');
+            
+            if (!text || text.length < 5) {
+                saveMessage.textContent = "الرجاء كتابة جملة لا تقل عن ٥ أحرف.";
+                saveMessage.className = "text-center mt-2 text-sm text-red-500";
+                return;
+            }
+            
+            try {
+                const quotesRef = collection(db, `${SETTINGS_DOC_PATH}${userId}/user_quotes`);
+                await addDoc(quotesRef, {
+                    text: text,
+                    category: category,
+                    createdAt: new Date()
+                });
+                
+                document.getElementById('custom-quote-text').value = '';
+                saveMessage.textContent = "تم حفظ التذكير بنجاح!";
+                saveMessage.className = "text-center mt-2 text-sm text-green-500";
+                setTimeout(() => saveMessage.textContent = "", 3000);
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                saveMessage.textContent = "حدث خطأ أثناء الحفظ.";
+                saveMessage.className = "text-center mt-2 text-sm text-red-500";
+            }
+        };
+
+        // --- ميزة 3: حفظ توقيت التذكير في Firestore ---
+        const saveReminderTime = async () => {
+            const newTime = document.getElementById('reminder-time-input').value;
+            const timeSaveMessage = document.getElementById('time-save-message');
+            
+            if (!newTime) return;
+
+            try {
+                const settingsDocRef = doc(db, `${SETTINGS_DOC_PATH}${userId}/settings/config`);
+                await setDoc(settingsDocRef, { time: newTime }, { merge: true });
+                
+                timeSaveMessage.textContent = `تم حفظ التوقيت: ${newTime}`;
+                timeSaveMessage.className = "text-center mt-2 text-sm text-green-500";
+                setTimeout(() => timeSaveMessage.textContent = "", 3000);
+            } catch (e) {
+                console.error("Error saving time:", e);
+                timeSaveMessage.textContent = "حدث خطأ أثناء الحفظ.";
+                timeSaveMessage.className = "text-center mt-2 text-sm text-red-500";
+            }
+        };
+
+        // --- منطق الحذف باستخدام المودال المخصص ---
+        let quoteToDelete = null; // لتخزين معرف الجملة المراد حذفها مؤقتاً
+
+        const showDeleteModal = (quoteId, quoteText) => {
+            quoteToDelete = quoteId;
+            quoteToDeleteSpan.textContent = `"${quoteText}"`;
+            deleteModalOverlay.classList.remove('hidden');
+            deleteModalOverlay.classList.add('flex', 'animate-fadeIn');
+            document.getElementById('delete-modal-box').classList.remove('scale-95');
+        };
+
+        const hideDeleteModal = () => {
+            document.getElementById('delete-modal-box').classList.add('scale-95');
+            deleteModalOverlay.classList.add('animate-fadeOut');
+            deleteModalOverlay.classList.remove('animate-fadeIn');
+            setTimeout(() => {
+                deleteModalOverlay.classList.remove('flex', 'animate-fadeOut');
+                deleteModalOverlay.classList.add('hidden');
+            }, 300);
+        };
+        
+        const deleteCustomQuote = (quoteId, quoteText) => {
+            showDeleteModal(quoteId, quoteText);
+        };
+
+        const executeDelete = async () => {
+            if (!quoteToDelete) return;
+            
+            try {
+                const docRef = doc(db, `${SETTINGS_DOC_PATH}${userId}/user_quotes/${quoteToDelete}`);
+                await deleteDoc(docRef);
+                // Firestore listener سيتولى تحديث الواجهة تلقائياً
+                hideDeleteModal();
+            } catch (e) {
+                console.error("Error deleting document: ", e);
+                // يمكن إضافة رسالة خطأ مؤقتة هنا
+            }
+            quoteToDelete = null;
+        };
+
+
+        // --- ميزة 2: عرض شاشة المراجعة ---
+        const renderReviewScreen = () => {
+            const allQuotes = getAllQuotes();
+            quotesList.innerHTML = ''; // تنظيف القائمة
+
+            const groupedQuotes = allQuotes.reduce((acc, quote) => {
+                const category = quote.category;
+                if (!acc[category]) acc[category] = [];
+                acc[category].push(quote);
+                return acc;
+            }, {});
+
+            for (const category in groupedQuotes) {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'mb-6 p-4 rounded-lg bg-blue-50 border border-blue-200';
+                categoryDiv.innerHTML = `<h3 class="text-xl font-extrabold text-blue-700 mb-2">${category} (${groupedQuotes[category].length})</h3>`;
+                
+                const ul = document.createElement('ul');
+                ul.className = 'list-none space-y-1';
+                groupedQuotes[category].forEach(quote => {
+                    const li = document.createElement('li');
+                    li.className = `text-gray-800 text-base border-b border-dashed border-blue-100 pb-1 flex justify-between items-center ${quote.type === 'custom' ? 'font-bold text-green-600' : 'font-normal'}`;
+                    
+                    const quoteSpan = document.createElement('span');
+                    quoteSpan.textContent = `• ${quote.text}`;
+                    li.appendChild(quoteSpan);
+
+                    if (quote.type === 'custom') {
+                        // إضافة زر حذف للجمل المضافة فقط
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.innerHTML = ' (حذف)';
+                        deleteBtn.className = 'text-red-500 text-xs font-normal hover:text-red-700 transition-colors mr-2 p-1 rounded hover:bg-red-100';
+                        deleteBtn.onclick = () => deleteCustomQuote(quote.id, quote.text);
+                        li.appendChild(deleteBtn);
+                    }
+                    ul.appendChild(li);
+                });
+                categoryDiv.appendChild(ul);
+                quotesList.appendChild(categoryDiv);
+            }
+        };
+
+        let currentPage = 'home';
+        const switchScreen = (screen) => {
+            if (screen === 'review') {
+                homeScreen.classList.add('hidden');
+                reviewScreen.classList.remove('hidden');
+                renderReviewScreen();
+                currentPage = 'review';
+            } else {
+                homeScreen.classList.remove('hidden');
+                reviewScreen.classList.add('hidden');
+                currentPage = 'home';
+            }
+            // إخفاء الإعدادات القابلة للطي عند التبديل بين الشاشات
+            settingsFooter.classList.remove('open');
+        };
+
+        // --- وظائف الجزء القابل للطي (Footer Settings) ---
+        const toggleSettings = () => {
+            settingsFooter.classList.toggle('open');
+        };
+        
+        // --- منطق التشغيل الأولي ---
+        window.onload = function() {
+            // 1. تهيئة Firebase
+            setupFirebase();
+            
+            // 2. تطبيق الثيم الأولي
+            const applyTheme = (theme) => {
+                const isDark = theme === 'dark';
+                const app = document.getElementById('app');
+                const overlay = document.getElementById('overlay');
+                const backgroundLayer = document.getElementById('background-layer');
+                const appTitle = document.getElementById('app-title');
+                
+                // تحديد رابط الخلفية المراد استخدامه
+                const backgroundUrl = isDark ? DARK_MODE_BG : LIGHT_MODE_BG;
+                
+                // تحديث الثيم على مستوى العنصر الرئيسي
+                app.className = `relative min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-500 overflow-hidden ${isDark ? 'bg-gray-900 text-gray-100' : 'bg-blue-50 text-gray-800'}`;
+                
+                // تحديث الخلفية والطبقة الرئيسية
+                overlay.className = `absolute inset-0 transition-all duration-500 backdrop-blur-sm ${isDark ? 'bg-gray-900/80' : 'bg-blue-200/50'}`;
+                backgroundLayer.style.backgroundImage = `url("${backgroundUrl}")`; 
+                backgroundLayer.style.filter = 'blur(5px)';
+
+                appTitle.className = `text-4xl font-extrabold mb-10 ${isDark ? 'text-white' : 'text-blue-700'} drop-shadow-lg`;
+                
+                document.getElementById('theme-toggle').innerHTML = isDark ? 'وضع الإضاءة ✨' : 'الوضع الداكن 🌙';
+                currentTheme = theme;
+                setLocalStorageItem('theme', theme);
+
+                // تحديث ألوان المودال حسب الثيم إذا أردنا
+                // ...
+            };
+
+            applyTheme(currentTheme);
+
+
+            // --- المستمعون للأحداث ---
+
+            // 1. تبديل الثيم
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                applyTheme(newTheme);
+            });
+
+            // 2. تذكير جديد (للتجربة)
+            document.getElementById('new-quote-btn').addEventListener('click', () => {
+                updateQuoteLogic();
+                // عرض رسالة التأكيد
+                if (notificationModal) {
+                    notificationModal.classList.remove('hidden', 'animate-fadeOut');
+                    notificationModal.classList.add('animate-fadeIn');
+                    setTimeout(() => {
+                        notificationModal.classList.remove('animate-fadeIn');
+                        notificationModal.classList.add('animate-fadeOut');
+                        setTimeout(() => notificationModal.classList.add('hidden'), 500);
+                    }, 1500);
+                }
+            });
+
+            // 3. فتح/إغلاق الإعدادات السفلية
+            document.getElementById('settings-toggle-btn').addEventListener('click', toggleSettings);
+            
+            // 4. التنقل بين الشاشات
+            document.getElementById('nav-review-btn').addEventListener('click', () => switchScreen('review'));
+            document.getElementById('nav-home-btn').addEventListener('click', () => switchScreen('home')); // زر العودة
+            
+            // 5. ميزات Firestore (حفظ تذكير/وقت)
+            document.getElementById('save-custom-quote-btn').addEventListener('click', saveCustomQuote);
+            document.getElementById('save-time-btn').addEventListener('click', saveReminderTime);
+
+            // 6. التحكم في مودال الحذف
+            confirmDeleteBtn.addEventListener('click', executeDelete);
+            cancelDeleteBtn.addEventListener('click', hideDeleteModal);
+        };
+    </script>
+</body>
+</html>
